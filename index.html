@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Трекер подписок — Веб-клиент (ЛР №4)</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand"><span class="brand-dot"></span><span>Трекер подписок</span></div>
+      <div class="nav-tabs">
+        <button class="nav-btn active" id="nav-overview" data-tab="overview">Обзор</button>
+        <button class="nav-btn" id="nav-calendar" data-tab="calendar">Календарь</button>
+        <button class="nav-btn" id="nav-expenses" data-tab="expenses">Расходы</button>
+      </div>
+      <button class="btn-primary" id="open-modal-btn">+ Новая подписка</button>
+    </div>
+
+    <div class="api-bar-wrap">
+      <div class="api-bar">
+        <label for="api-url-input">Адрес сервера (Backend URL):</label>
+        <input type="text" id="api-url-input" placeholder="http://localhost:8000" />
+        <button class="mini-btn renew" id="save-api-btn">Подключить</button>
+        <span class="status-badge" id="api-status">Проверка связи...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-overview" class="view-section active">
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>Мои подписки</span>
+            <span id="list-counter" class="muted-small">0 шт.</span>
+          </div>
+          <div class="cat-bar" id="category-bar"></div>
+          <div class="imp-bar">
+            <button class="imp-btn active" data-imp="">Все по важности</button>
+            <button class="imp-btn" data-imp="essential">Обязательные</button>
+            <button class="imp-btn" data-imp="optional">Дополнительные</button>
+          </div>
+          <div class="sub-list" id="subscriptions-list"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="cal-header">
+              <div class="cal-nav">
+                <button class="cal-arrow" id="prev-month-mini">‹</button>
+                <strong id="mini-cal-title">Месяц</strong>
+                <button class="cal-arrow" id="next-month-mini">›</button>
+              </div>
+              <button class="mini-btn" id="expand-cal-btn">Развернуть календарь ⤢</button>
+            </div>
+            <div class="cal-grid" id="mini-cal-grid"></div>
+          </div>
+
+          <div class="card" style="margin-top:20px;">
+            <div class="card-title">
+              <span>Сводка расходов</span>
+              <button class="mini-btn" id="goto-charts-btn">Графики →</button>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-box wine"><div class="kpi-label">Траты в месяц</div><div class="kpi-val" id="kpi-month">0 ₽</div></div>
+              <div class="kpi-box sage"><div class="kpi-label">Прогноз на год</div><div class="kpi-val" id="kpi-year">0 ₽</div></div>
+              <div class="kpi-box"><div class="kpi-label">Обязательные</div><div class="kpi-val" id="kpi-essential" style="color:var(--sage);">0 ₽</div></div>
+              <div class="kpi-box"><div class="kpi-label">Дополнительные</div><div class="kpi-val" id="kpi-optional" style="color:var(--wine);">0 ₽</div></div>
+            </div>
+            <div class="bar-wrap">
+              <div class="kpi-label">Распределение по категориям</div>
+              <div class="stacked-bar" id="category-stacked-bar"></div>
+              <div class="bar-legend" id="category-bar-legend"></div>
+            </div>
+            <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+              <div class="kpi-label" style="margin-bottom:8px;">Ближайшие списания (7 дней)</div>
+              <div id="upcoming-list" class="muted-small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-calendar" class="view-section">
+      <div class="card">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button class="cal-arrow" id="prev-month-big">‹</button>
+            <h2 id="big-cal-title" style="margin:0; font-size:20px;">Месяц</h2>
+            <button class="cal-arrow" id="next-month-big">›</button>
+          </div>
+          <div class="muted-small">
+            <span style="color:var(--sage); font-weight:700;">● Обязательные</span> &nbsp;
+            <span style="color:var(--wine); font-weight:700;">● Дополнительные</span>
+          </div>
+        </div>
+        <div class="big-cal-grid" id="big-cal-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-expenses" class="view-section">
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">Расходы по категориям (₽ / мес.)</div>
+          <canvas id="chart-categories" width="520" height="260"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">Обязательные vs Дополнительные</div>
+          <canvas id="chart-importance" width="520" height="260"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="sub-modal">
+    <div class="modal">
+      <h3 style="margin-top:0; color:var(--wine);">Добавить подписку</h3>
+      <form id="sub-form">
+        <div class="form-group"><label>Название сервиса</label><input type="text" id="f-name" required placeholder="Например: Яндекс Плюс" /></div>
+        <div class="form-group"><label>Категория</label><select id="f-category"></select></div>
+        <div class="form-group"><label>Стоимость (₽)</label><input type="number" id="f-price" min="1" step="0.01" required placeholder="399" /></div>
+        <div class="form-group">
+          <label>Период оплаты</label>
+          <select id="f-cycle">
+            <option value="weekly">Раз в неделю</option>
+            <option value="biweekly">Раз в две недели</option>
+            <option value="monthly" selected>Раз в месяц</option>
+            <option value="yearly">Раз в год</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Важность подписки</label>
+          <select id="f-importance">
+            <option value="essential">Обязательная</option>
+            <option value="optional">Дополнительная</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Дата следующего списания</label><input type="date" id="f-date" required /></div>
+        <div class="modal-actions">
+          <button type="button" class="mini-btn" id="close-modal-btn">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

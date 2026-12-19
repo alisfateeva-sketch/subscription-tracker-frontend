@@ -1,0 +1,27 @@
+{
+  "name": "subscription-tracker-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alisfateeva-sketch/subscription-tracker-frontend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+
+  "bugs": {
+    "url": "https://github.com/alisfateeva-sketch/subscription-tracker-frontend/issues"
+  },
+  "homepage": "https://github.com/alisfateeva-sketch/subscription-tracker-frontend#readme",
+  "dependencies": {
+    "vite": "^8.4.4"
+  }
+}
